@@ -1,0 +1,89 @@
+{
+  // ---- set these before going live ----
+  const ENDPOINT = "";      // Formspree form URL, e.g. https://formspree.io/f/xxxxxxx
+  const CONTACT_EMAIL = "saroanlabs@gmail.com"; // business email shown in footer and on errors
+  const CONTACT_PHONE = "+44 7379 504363"; // shown in footer and on errors
+
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  // active nav link
+  const page = document.body.dataset.page;
+  document.querySelectorAll(".links a[data-p]").forEach(a => { if (a.dataset.p === page) a.setAttribute("aria-current", "page"); });
+
+  // footer contact
+  document.querySelectorAll(".contact").forEach(el => {
+    el.textContent = "";
+    if (CONTACT_EMAIL) { const a = document.createElement("a"); a.href = "mailto:" + CONTACT_EMAIL; a.textContent = CONTACT_EMAIL; el.append(a); }
+    if (CONTACT_PHONE) { const a = document.createElement("a"); a.href = "tel:" + CONTACT_PHONE.replace(/\s/g, ""); a.textContent = CONTACT_PHONE; el.append(a); }
+  });
+  const reach = [CONTACT_EMAIL, CONTACT_PHONE].filter(Boolean).join(" or ");
+
+  // ---- illustrations ----
+  const block = (top, side, face) => `
+    <polygon points="70,90 190,62 250,90 130,120" fill="${top}"/>
+    <polygon points="70,90 130,120 130,190 70,160" fill="${side}"/>
+    <polygon points="130,120 250,90 250,160 130,190" fill="${face}"/>
+    <g stroke="rgba(0,0,0,.18)" stroke-width="2"><path d="M140 135l100-25M140 152l100-25M140 169l100-25"/></g>`;
+  const brick = (x, y) => `<g transform="translate(${x},${y})">
+    <polygon points="0,20 50,8 76,20 26,33" fill="#c58a54"/>
+    <polygon points="0,20 26,33 26,58 0,45" fill="#7a4a26"/>
+    <polygon points="26,33 76,20 76,45 26,58" fill="#9a6338"/></g>`;
+  const label = t => `<text x="160" y="232" fill="currentColor" font-family="Nunito Sans,sans-serif" font-weight="700" font-size="18" text-anchor="middle">${t}</text>`;
+  const art = {
+    block: `<svg viewBox="0 0 320 250" role="img" aria-label="Compressed 5kg coir block">${block("#b97a47","#7a4a26","#9a6338")}${label("5kg · about 70 litres")}</svg>`,
+    buffered: `<svg viewBox="0 0 320 250" role="img" aria-label="Buffered 5kg coir block with seedling">${block("#c99060","#80502b","#a56c3e")}
+      <path d="M200 70c0-16 1-30 0-42" stroke="#6abf4b" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M200 40c-20-1-32-12-35-26 17-1 31 8 35 26z" fill="#6abf4b"/><path d="M201 32c14-13 30-17 44-13-5 15-23 21-44 13z" fill="#8fd86e"/>${label("Buffered · seed-safe")}</svg>`,
+    bricks: `<svg viewBox="0 0 320 250" role="img" aria-label="Stack of small 650g coir bricks">${brick(60,110)}${brick(140,110)}${brick(100,78)}${brick(180,78)}${brick(140,46)}${label("650g bricks · about 9 litres")}</svg>`,
+    pallet: `<svg viewBox="0 0 320 250" role="img" aria-label="Pallet of coir blocks">
+      <rect x="50" y="170" width="220" height="14" fill="#c9a27a"/><rect x="60" y="184" width="22" height="12" fill="#a8835e"/><rect x="149" y="184" width="22" height="12" fill="#a8835e"/><rect x="238" y="184" width="22" height="12" fill="#a8835e"/>
+      ${[0,1,2,3].map(r=>[0,1,2,3].map(c=>`<rect x="${56+c*52}" y="${130-r*32}" width="50" height="30" rx="2" fill="${(r+c)%2?'#9a6338':'#b07444'}"/>`).join("")).join("")}
+      <rect x="54" y="32" width="212" height="130" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-dasharray="6 5"/>${label("Pallet · about 200 blocks")}</svg>`
+  };
+  document.querySelectorAll("[data-art]").forEach(el => { el.innerHTML = art[el.dataset.art] || ""; });
+
+  // ---- register-interest form ----
+  const slot = $("#register-slot");
+  if (slot) {
+    const types = ["Allotment society / trading hut","Community garden / school","Garden centre / nursery","Landscaper / gardener","Hydroponics shop","Reptile / pet shop","Wholesaler / distributor","Other"];
+    slot.innerHTML = `
+    <form id="f" novalidate>
+      <div class="full"><label for="org">Organisation</label><input id="org" name="organisation" autocomplete="organization" required></div>
+      <div><label for="kind">Type</label><select id="kind" name="type" required><option value="">Choose one</option>${types.map(t=>`<option>${esc(t)}</option>`).join("")}</select></div>
+      <div><label for="town">Town or postcode</label><input id="town" name="town" autocomplete="postal-code" required></div>
+      <div><label for="cname">Your name</label><input id="cname" name="name" autocomplete="name" required></div>
+      <div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+      <div><label for="phone">Phone <i>(optional)</i></label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
+      <div><label for="prod">Product</label><select id="prod" name="product"><option>5kg blocks (~70L)</option><option>Buffered 5kg blocks</option><option>650g bricks (~9L)</option><option>Mixed</option></select></div>
+      <div><label for="qty">Rough quantity</label><input id="qty" name="quantity" placeholder="e.g. 40 blocks"></div>
+      <div><label for="when">Needed by</label><select id="when" name="needed_by"><option>February</option><option selected>March</option><option>April</option><option>May or later</option></select></div>
+      <div class="full"><label for="note">Anything else <i>(optional)</i></label><textarea id="note" name="message" placeholder="Delivery details, own-label packaging, sample request..."></textarea></div>
+      <div class="full"><label class="check"><input id="ok" name="consent" type="checkbox" required> I'm happy to be contacted about this enquiry. We only use your details to reply and never share them.</label></div>
+      <div class="full"><button class="cta" id="send" type="submit">Register interest</button></div>
+      <div class="msg" id="msg" role="status"></div>
+    </form>`;
+    const f = $("#f"), msg = $("#msg"), send = $("#send");
+    const show = (cls, text) => { msg.className = "msg " + cls; msg.textContent = text; };
+    const params = new URLSearchParams(location.search);
+    if (params.get("type") && types.includes(params.get("type"))) $("#kind").value = params.get("type");
+
+    f.addEventListener("submit", async e => {
+      e.preventDefault();
+      const bad = [...f.querySelectorAll("[required]")].find(el => el.type === "checkbox" ? !el.checked : !el.value.trim() || (el.type === "email" && !el.checkValidity()));
+      if (bad) { show("err", "Please fill in " + ((bad.labels?.[0]?.textContent || "").replace("(optional)","").trim() || "the required fields") + "."); bad.focus(); return; }
+      const data = Object.fromEntries(new FormData(f));
+      data.page = page;
+      if (!ENDPOINT) { show("err", "This form isn't connected yet." + (reach ? " Please contact us on " + reach + "." : " Please try again soon.")); return; }
+      send.disabled = true; send.textContent = "Sending...";
+      try {
+        const r = await fetch(ENDPOINT, {method:"POST", headers:{"Accept":"application/json","Content-Type":"application/json"}, body:JSON.stringify(data)});
+        if (!r.ok) throw new Error(r.status);
+        f.reset();
+        show("ok", "Thanks, we've got your details. We'll be in touch in January with a quote and delivery date.");
+      } catch {
+        show("err", "Sorry, that didn't send." + (reach ? " Please contact us on " + reach + "." : " Please try again in a moment."));
+      } finally { send.disabled = false; send.textContent = "Register interest"; }
+    });
+  }
+}
