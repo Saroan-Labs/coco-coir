@@ -1,6 +1,6 @@
 {
   // ---- set these before going live ----
-  const ENDPOINT = "";      // Formspree form URL, e.g. https://formspree.io/f/xxxxxxx
+  const ENDPOINT = "https://formspree.io/f/xaejbrpn";      // Formspree form URL, e.g. https://formspree.io/f/xxxxxxx
   const CONTACT_EMAIL = "saroanlabs@gmail.com"; // business email shown in footer and on errors
   const CONTACT_PHONE = "+44 7379 504363"; // shown in footer and on errors
 
