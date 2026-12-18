@@ -58,7 +58,7 @@
       <div><label for="prod">Product</label><select id="prod" name="product"><option>5kg blocks (~70L)</option><option>Buffered 5kg blocks</option><option>650g bricks (~9L)</option><option>Mixed</option></select></div>
       <div><label for="qty">Rough quantity</label><input id="qty" name="quantity" placeholder="e.g. 40 blocks"></div>
       <div><label for="when">Needed by</label><select id="when" name="needed_by"><option>February</option><option selected>March</option><option>April</option><option>May or later</option></select></div>
-      <div class="full"><label for="note">Anything else <i>(optional)</i></label><textarea id="note" name="message" placeholder="Delivery details, own-label packaging, sample request..."></textarea></div>
+      <div class="full"><label for="note">Anything else <i>(optional)</i></label><textarea id="note" name="message" placeholder="Delivery details, own-label packaging, quantities..."></textarea></div>
       <div class="full"><label class="check"><input id="ok" name="consent" type="checkbox" required> I'm happy to be contacted about this enquiry. We only use your details to reply and never share them.</label></div>
       <div class="full"><button class="cta" id="send" type="submit">Register interest</button></div>
       <div class="msg" id="msg" role="status"></div>
