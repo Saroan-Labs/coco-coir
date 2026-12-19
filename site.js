@@ -1,6 +1,6 @@
 {
   // ---- set these before going live ----
-  const ENDPOINT = "https://script.google.com/macros/s/AKfycbxLDb5543kejCwjhA2HAsGBAMzB3vxAeJ2X4QtCkg6x89rrIN9pdowjfYsOdsJU0ycflQ/exec";      // Formspree form URL, e.g. https://formspree.io/f/xxxxxxx
+  const ENDPOINT = "https://script.google.com/macros/s/AKfycbxLDb5543kejCwjhA2HAsGBAMzB3vxAeJ2X4QtCkg6x89rrIN9pdowjfYsOdsJU0ycflQ/exec";   // Apps Script web app (agent/apps-script/Code.gs)
   const CONTACT_EMAIL = "sales@saroancoir.co.uk"; // business email shown in footer and on errors
   const CONTACT_PHONE = "+44 7379 504363"; // shown in footer and on errors
 
