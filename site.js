@@ -46,7 +46,7 @@
   // ---- register-interest form ----
   const slot = $("#register-slot");
   if (slot) {
-    const types = ["Allotment society / trading hut","Community garden / school","Garden centre / nursery","Landscaper / gardener","Hydroponics shop","Reptile / pet shop","Wholesaler / distributor","Other"];
+    const types = ["Garden centre / nursery","Landscaper / gardener","Hydroponics shop","Reptile / pet shop","Wholesaler / distributor","Other"];
     slot.innerHTML = `
     <form id="f" novalidate>
       <div class="full"><label for="org">Organisation</label><input id="org" name="organisation" autocomplete="organization" required></div>
