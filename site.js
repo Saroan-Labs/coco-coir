@@ -1,6 +1,6 @@
 {
   // ---- set these before going live ----
-  const ENDPOINT = "https://formspree.io/f/xaejbrpn";      // Formspree form URL, e.g. https://formspree.io/f/xxxxxxx
+  const ENDPOINT = "https://script.google.com/macros/s/AKfycbxLDb5543kejCwjhA2HAsGBAMzB3vxAeJ2X4QtCkg6x89rrIN9pdowjfYsOdsJU0ycflQ/exec";      // Formspree form URL, e.g. https://formspree.io/f/xxxxxxx
   const CONTACT_EMAIL = "sales@saroancoir.co.uk"; // business email shown in footer and on errors
   const CONTACT_PHONE = "+44 7379 504363"; // shown in footer and on errors
 
@@ -60,11 +60,13 @@
       <div><label for="when">Needed by</label><select id="when" name="needed_by"><option>February</option><option selected>March</option><option>April</option><option>May or later</option></select></div>
       <div class="full"><label for="note">Anything else <i>(optional)</i></label><textarea id="note" name="message" placeholder="Delivery details, own-label packaging, quantities..."></textarea></div>
       <div class="full"><label class="check"><input id="ok" name="consent" type="checkbox" required> I'm happy to be contacted about this enquiry. We only use your details to reply and never share them.</label></div>
+      <div class="hp" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
       <div class="full"><button class="cta" id="send" type="submit">Register interest</button></div>
       <div class="msg" id="msg" role="status"></div>
     </form>`;
     const f = $("#f"), msg = $("#msg"), send = $("#send");
     const show = (cls, text) => { msg.className = "msg " + cls; msg.textContent = text; };
+    const loaded = Date.now();
     const params = new URLSearchParams(location.search);
     if (params.get("type") && types.includes(params.get("type"))) $("#kind").value = params.get("type");
 
@@ -74,11 +76,15 @@
       if (bad) { show("err", "Please fill in " + ((bad.labels?.[0]?.textContent || "").replace("(optional)","").trim() || "the required fields") + "."); bad.focus(); return; }
       const data = Object.fromEntries(new FormData(f));
       data.page = page;
+      data.t = String(loaded);
       if (!ENDPOINT) { show("err", "This form isn't connected yet." + (reach ? " Please contact us on " + reach + "." : " Please try again soon.")); return; }
       send.disabled = true; send.textContent = "Sending...";
       try {
-        const r = await fetch(ENDPOINT, {method:"POST", headers:{"Accept":"application/json","Content-Type":"application/json"}, body:JSON.stringify(data)});
+        // Apps Script: form-encoded (a "simple" request, no CORS preflight); answers {"ok":true}
+        const r = await fetch(ENDPOINT, {method:"POST", body:new URLSearchParams(data)});
         if (!r.ok) throw new Error(r.status);
+        const j = await r.json().catch(() => ({ok:true}));
+        if (j.ok === false) throw new Error(j.error);
         f.reset();
         show("ok", "Thanks, we've got your details. We'll be in touch in January with a quote and delivery date.");
       } catch {
