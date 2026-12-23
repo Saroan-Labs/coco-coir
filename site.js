@@ -3,6 +3,7 @@
   const ENDPOINT = "https://script.google.com/macros/s/AKfycbxLDb5543kejCwjhA2HAsGBAMzB3vxAeJ2X4QtCkg6x89rrIN9pdowjfYsOdsJU0ycflQ/exec";   // Apps Script web app (agent/apps-script/Code.gs)
   const CONTACT_EMAIL = "sales@saroancoir.co.uk"; // business email shown in footer and on errors
   const CONTACT_PHONE = "+44 7379 504363"; // shown in footer and on errors
+  const WHATSAPP = ""; // e.g. "447379504363" (digits only) to show a WhatsApp button; empty = hidden
 
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -18,6 +19,17 @@
     if (CONTACT_PHONE) { const a = document.createElement("a"); a.href = "tel:" + CONTACT_PHONE.replace(/\s/g, ""); a.textContent = CONTACT_PHONE; el.append(a); }
   });
   const reach = [CONTACT_EMAIL, CONTACT_PHONE].filter(Boolean).join(" or ");
+  document.querySelectorAll(".contact-line").forEach(el => {
+    el.innerHTML = [CONTACT_EMAIL && `<a href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a>`,
+                    CONTACT_PHONE && `<a href="tel:${esc(CONTACT_PHONE.replace(/\s/g, ""))}">${esc(CONTACT_PHONE)}</a>`,
+                    WHATSAPP && `<a href="https://wa.me/${esc(WHATSAPP)}">WhatsApp</a>`].filter(Boolean).join("");
+  });
+  if (WHATSAPP) {
+    const a = document.createElement("a");
+    a.className = "wa"; a.href = "https://wa.me/" + WHATSAPP; a.textContent = "WhatsApp us";
+    a.setAttribute("aria-label", "Message us on WhatsApp");
+    document.body.append(a);
+  }
 
   // ---- illustrations ----
   const block = (top, side, face) => `
@@ -42,6 +54,45 @@
       <rect x="54" y="32" width="212" height="130" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-dasharray="6 5"/>${label("Pallet · about 200 blocks")}</svg>`
   };
   document.querySelectorAll("[data-art]").forEach(el => { el.innerHTML = art[el.dataset.art] || ""; });
+
+  // ---- product comparison (home) ----
+  const cmp = $("#compare-slot");
+  if (cmp) {
+    const P = [
+      {id:"block", name:"Coir block, 5kg", vol:70, ec:1.0, ph:[5.5,6.8], treat:"Washed", best:"Raised beds, soil improver, mulch, mixing 50/50 with compost"},
+      {id:"buffered", name:"Buffered block, 5kg", vol:70, ec:0.5, ph:[5.5,6.8], treat:"Washed and calcium-buffered", best:"Seed sowing, plugs, containers, hydroponic and coco systems"},
+      {id:"bricks", name:"Coir brick, 650g", vol:9, ec:1.0, ph:[5.5,6.8], treat:"Washed", best:"Reptile and isopod set-ups, house plants, retail starter packs"}
+    ];
+    const bar = (label, pct, text, cls = "") => `<div class="meter"><span class="mlabel">${label}</span><span class="track"><span class="fill ${cls}" style="width:${pct}%"></span></span><span class="mval">${text}</span></div>`;
+    const phBar = ([a, b]) => { const lo = 4, hi = 8, l = (a - lo) / (hi - lo) * 100, w = (b - a) / (hi - lo) * 100;
+      return `<div class="meter"><span class="mlabel">pH</span><span class="track"><span class="fill" style="margin-left:${l}%;width:${w}%"></span></span><span class="mval">${a}–${b}</span></div>`; };
+    cmp.innerHTML = `<div class="tabs" role="tablist" aria-label="Products">${P.map((p, i) =>
+      `<button role="tab" id="t-${p.id}" aria-controls="cmp-panel" aria-selected="${i === 0}">${esc(p.name)}</button>`).join("")}</div>
+      <div class="cmp" id="cmp-panel" role="tabpanel"></div>`;
+    const panel = $("#cmp-panel");
+    const render = id => {
+      const p = P.find(x => x.id === id);
+      panel.setAttribute("aria-labelledby", "t-" + id);
+      panel.innerHTML = `<div class="cmp-art" data-art="${p.id}"></div><div>
+        <h3>${esc(p.name)}</h3><p class="best"><b>Best for:</b> ${esc(p.best)}</p>
+        ${bar("Expanded volume", p.vol / 70 * 100, "about " + p.vol + " L")}
+        ${bar("Salt (EC), max", p.ec / 1.2 * 100, "below " + p.ec.toFixed(1) + " mS/cm", p.ec <= 0.5 ? "" : "warm")}
+        ${phBar(p.ph)}
+        <p class="treat"><b>Treatment:</b> ${esc(p.treat)} · <b>Fertiliser:</b> none · <b>Moisture packed:</b> below 20%</p>
+        <a class="cta dark" href="products.html#${p.id}">Full details</a></div>`;
+      panel.querySelector("[data-art]").innerHTML = art[p.id];
+      cmp.querySelectorAll("[role=tab]").forEach(b => { const on = b.id === "t-" + id; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
+    };
+    cmp.querySelectorAll("[role=tab]").forEach((b, i, all) => {
+      b.addEventListener("click", () => render(b.id.slice(2)));
+      b.addEventListener("keydown", e => {
+        const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (d) { const n = all[(i + d + all.length) % all.length]; n.focus(); render(n.id.slice(2)); }
+      });
+    });
+    render(P[0].id);
+  }
+
 
   // ---- register-interest form ----
   const slot = $("#register-slot");
